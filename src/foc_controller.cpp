@@ -20,6 +20,13 @@ static bool         use_ext_feedback = false;
 static float        ext_Id           = 0.0f;
 static float        ext_Iq           = 0.0f;
 
+static float        s_Ia             = 0.0f;
+static float        s_Ib             = 0.0f;
+static float        s_Ialpha         = 0.0f;
+static float        s_Ibeta          = 0.0f;
+static float        s_Valpha         = 0.0f;
+static float        s_Vbeta          = 0.0f;
+
 
 /* ================================================================
  * foc_init
@@ -119,6 +126,10 @@ void foc_step(void)
         float Ialpha, Ibeta;
         clarke(Ia, Ib, Ialpha, Ibeta);
         park(Ialpha, Ibeta, cos_theta, sin_theta, Id, Iq);
+        s_Ia     = Ia;
+        s_Ib     = Ib;
+        s_Ialpha = Ialpha;
+        s_Ibeta  = Ibeta;
     }
 
     /* Step 5 — PI controllers */
@@ -137,6 +148,9 @@ void foc_step(void)
     /* Step 6 — Inverse Park */
     float Valpha, Vbeta;
     inverse_park(Vd, Vq, cos_theta, sin_theta, Valpha, Vbeta);
+    inverse_park(Vd, Vq, cos_theta, sin_theta, Valpha, Vbeta);
+    s_Valpha = Valpha;
+    s_Vbeta  = Vbeta;
 
     /* Step 7 — SVPWM */
     uint32_t CCR1, CCR2, CCR3;
@@ -189,4 +203,28 @@ void foc_reset(void)
     s_Iq             = 0.0f;
     s_Vd             = 0.0f;
     s_Vq             = 0.0f;
+}
+
+/* ================================================================
+ * foc_get_full_state
+ * ================================================================ */
+
+void foc_get_full_state(float &Ia, float &Ib,
+                        float &Ialpha, float &Ibeta,
+                        float &Id, float &Iq,
+                        float &Vd, float &Vq,
+                        float &Valpha, float &Vbeta,
+                        float &theta)
+{
+    Ia     = s_Ia;
+    Ib     = s_Ib;
+    Ialpha = s_Ialpha;
+    Ibeta  = s_Ibeta;
+    Id     = s_Id;
+    Iq     = s_Iq;
+    Vd     = s_Vd;
+    Vq     = s_Vq;
+    Valpha = s_Valpha;
+    Vbeta  = s_Vbeta;
+    theta  = s_theta;
 }

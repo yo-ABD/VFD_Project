@@ -113,6 +113,12 @@ void foc_get_state(float &Id, float &Iq,
                    float &Vd, float &Vq,
                    float &theta);
 
+void foc_get_full_state(float &Ia, float &Ib,
+                        float &Ialpha, float &Ibeta,
+                        float &Id, float &Iq,
+                        float &Vd, float &Vq,
+                        float &Valpha, float &Vbeta,
+                        float &theta);
 /**
  * foc_reset
  * ---------
